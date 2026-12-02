@@ -30,7 +30,7 @@
 
 #include "pico/cyw43_arch.h"
 #include "bsp/board_api.h"
-#include "tusb.h"
+#include "tusb.h" // look into this library
 
 #include "usb_descriptors.h"
 
@@ -40,6 +40,7 @@ void hid_task(void);
 /*------------- MAIN -------------*/
 int buttonInputPIN = 19;
 int ledPIN = 14;
+Keyboard.begin();
 int main(void)
 {
   board_init();
@@ -51,7 +52,7 @@ int main(void)
 
   gpio_init(buttonInputPIN);
   gpio_set_dir(buttonInputPIN, GPIO_IN);
-  gpio_pull_down(buttonInputPIN);
+  gpio_pull_up(buttonInputPIN);
 
   gpio_init(ledPIN);
   gpio_set_dir(ledPIN, GPIO_OUT);
