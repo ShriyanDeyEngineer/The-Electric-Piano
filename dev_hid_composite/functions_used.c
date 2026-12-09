@@ -77,14 +77,39 @@ static void send_hid_report(uint8_t report_id, uint32_t btn)
       // use to avoid send multiple consecutive zero report for keyboard
       static bool has_keyboard_key = false;
 
-      if ( btn )
+      if ( !gpio_get(19) ) // btn
       {
         uint8_t keycode[6] = { 0 };
-        keycode[0] = HID_KEY_B;
+        keycode[0] = HID_KEY_I;
 
         tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
         has_keyboard_key = true;
-      }else
+      }
+      else if( !gpio_get(16) )
+      {
+        uint8_t keycode[6] = { 0 };
+        keycode[0] = HID_KEY_0;
+
+        tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
+        has_keyboard_key = true;
+      }
+      else if( !gpio_get(17) )
+      {
+        uint8_t keycode[6] = { 0 };
+        keycode[0] = HID_KEY_X;
+
+        tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
+        has_keyboard_key = true;
+      }
+      else if( !gpio_get(18) )
+      {
+        uint8_t keycode[6] = { 0 };
+        keycode[0] = HID_KEY_D;
+
+        tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
+        has_keyboard_key = true;
+      }
+      else
       {
         // send empty key report if previously has key pressed
         if (has_keyboard_key) tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL);
@@ -95,7 +120,7 @@ static void send_hid_report(uint8_t report_id, uint32_t btn)
 
     case REPORT_ID_MOUSE:
     {
-      int8_t const delta = 5;
+      int8_t const delta = 0;
 
       // no button, right + down, no scroll, no pan
       tud_hid_mouse_report(REPORT_ID_MOUSE, 0x00, delta, delta, 0, 0);

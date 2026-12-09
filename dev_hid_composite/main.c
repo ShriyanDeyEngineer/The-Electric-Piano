@@ -40,7 +40,12 @@ void hid_task(void);
 /*------------- MAIN -------------*/
 int buttonInputPIN = 19;
 int ledPIN = 14;
-Keyboard.begin();
+
+int inputButtonPIN2 = 16;
+int inputButtonPIN3 = 17;
+int inputButtonPIN4 = 18;
+
+//Keyboard.begin();
 int main(void)
 {
   board_init();
@@ -56,6 +61,20 @@ int main(void)
 
   gpio_init(ledPIN);
   gpio_set_dir(ledPIN, GPIO_OUT);
+
+
+  gpio_init(inputButtonPIN2);
+  gpio_set_dir(inputButtonPIN2, GPIO_IN);
+  gpio_pull_up(inputButtonPIN2);
+
+  gpio_init(inputButtonPIN3);
+  gpio_set_dir(inputButtonPIN3, GPIO_IN);
+  gpio_pull_up(inputButtonPIN3);
+
+  gpio_init(inputButtonPIN4);
+  gpio_set_dir(inputButtonPIN4, GPIO_IN);
+  gpio_pull_up(inputButtonPIN4);
+
   
   // init device stack on configured roothub port
   const tusb_rhport_init_t rh_init = {
@@ -70,11 +89,11 @@ int main(void)
     tud_task(); // tinyusb device task
     led_blinking_task();
 
-    if (!gpio_get(buttonInputPIN)) 
+    if (!gpio_get(buttonInputPIN) || !gpio_get(inputButtonPIN2) || !gpio_get(inputButtonPIN3) || !gpio_get(inputButtonPIN4))
     {
         gpio_put(ledPIN, true);
         //printf("ON");
-    } 
+    }
     else 
     {
       gpio_put(ledPIN, false);
