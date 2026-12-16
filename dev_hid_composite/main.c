@@ -24,26 +24,23 @@
 
  /* Authors: Dat Vu, Shriyan Dey, Joy Deng, Naomi Rahn, Maaz Rahman, & Aadi Sharma */
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-
 #include "pico/cyw43_arch.h"
 #include "bsp/board_api.h"
-#include "tusb.h" // look into this library
+#include "tusb.h" 
 
-#include "usb_descriptors.h"
+#include "keys.h"
 
 void led_blinking_task(void);
 void hid_task(void);
 
 /*------------- MAIN -------------*/
-int buttonInputPIN = 19;
 int ledPIN = 14;
 
-int inputButtonPIN2 = 16;
-int inputButtonPIN3 = 17;
-int inputButtonPIN4 = 18;
+// keys
+/*int key_C = 19;
+int key_Eflat_Dsharp = 16;
+int key_G = 17;
+int key_Aflat_Gsharp = 18;*/
 
 //Keyboard.begin();
 int main(void)
@@ -55,27 +52,28 @@ int main(void)
     return -1;
   }
 
-  gpio_init(buttonInputPIN);
-  gpio_set_dir(buttonInputPIN, GPIO_IN);
-  gpio_pull_up(buttonInputPIN);
-
+  // LED - Lights up when a note is played
   gpio_init(ledPIN);
   gpio_set_dir(ledPIN, GPIO_OUT);
 
+  // Initialize buttons as key inputs
+  /*gpio_init(key_C);
+  gpio_set_dir(key_C, GPIO_IN);
+  gpio_pull_up(key_C);
 
-  gpio_init(inputButtonPIN2);
-  gpio_set_dir(inputButtonPIN2, GPIO_IN);
-  gpio_pull_up(inputButtonPIN2);
+  gpio_init(key_Eflat_Dsharp);
+  gpio_set_dir(key_Eflat_Dsharp, GPIO_IN);
+  gpio_pull_up(key_Eflat_Dsharp);
 
-  gpio_init(inputButtonPIN3);
-  gpio_set_dir(inputButtonPIN3, GPIO_IN);
-  gpio_pull_up(inputButtonPIN3);
+  gpio_init(key_G);
+  gpio_set_dir(key_G, GPIO_IN);
+  gpio_pull_up(key_G);
 
-  gpio_init(inputButtonPIN4);
-  gpio_set_dir(inputButtonPIN4, GPIO_IN);
-  gpio_pull_up(inputButtonPIN4);
+  gpio_init(key_Aflat_Gsharp);
+  gpio_set_dir(key_Aflat_Gsharp, GPIO_IN);
+  gpio_pull_up(key_Aflat_Gsharp);*/
+  electricKeyBoard_init();
 
-  
   // init device stack on configured roothub port
   const tusb_rhport_init_t rh_init = {
     .role = TUSB_ROLE_DEVICE,
@@ -86,10 +84,11 @@ int main(void)
 
   while (1)
   {
-    tud_task(); // tinyusb device task
+    tud_task(); // tinyusb device task, registers keyboard input/button/key presses
     led_blinking_task();
 
-    if (!gpio_get(buttonInputPIN) || !gpio_get(inputButtonPIN2) || !gpio_get(inputButtonPIN3) || !gpio_get(inputButtonPIN4))
+    /*// light up LED if a key is pressed
+    if (!gpio_get(key_C) || !gpio_get(key_Eflat_Dsharp) || !gpio_get(key_G) || !gpio_get(key_Aflat_Gsharp))
     {
         gpio_put(ledPIN, true);
         //printf("ON");
@@ -98,7 +97,7 @@ int main(void)
     {
       gpio_put(ledPIN, false);
       //printf("OFF");
-    }
+    }*/
 
     hid_task();
   }

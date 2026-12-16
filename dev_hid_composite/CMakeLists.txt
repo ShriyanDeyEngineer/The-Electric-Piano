@@ -43,6 +43,7 @@ target_sources(dev_hid_composite PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}/main.c
         ${CMAKE_CURRENT_LIST_DIR}/usb_descriptors.c
         ${CMAKE_CURRENT_LIST_DIR}/functions_used.c
+        ${CMAKE_CURRENT_LIST_DIR}/keys.c
         )
 
 # Make sure TinyUSB can find tusb_config.h
