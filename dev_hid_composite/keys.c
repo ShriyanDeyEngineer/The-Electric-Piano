@@ -10,12 +10,16 @@ uint8_t keys_HID_codes[NUM_KEYS] = {HID_KEY_I, HID_KEY_O, HID_KEY_P, HID_KEY_Z, 
 
 void electricKeyBoard_init()
 {
-    for(int i = 0; i < NUM_KEYS; i++)
+    for(int i = 0; i < NUM_KEYS; i++) // initialize/assign each key/button to a keyboard input
     {
         gpio_init(keys_GPIO_pinNums[i]);
         gpio_set_dir(keys_GPIO_pinNums[i], GPIO_IN);
-        gpio_pull_up(keys_GPIO_pinNums[i]);    
+        gpio_pull_up(keys_GPIO_pinNums[i]);
     }
+
+    // LED - Lights up when a note is played
+    gpio_init(keyboardLED_GPIOpin);
+    gpio_set_dir(keyboardLED_GPIOpin, GPIO_OUT);
 }
 
 uint8_t getKeys_pressed(uint8_t keycode[6])
@@ -26,7 +30,15 @@ uint8_t getKeys_pressed(uint8_t keycode[6])
     {
         if(!gpio_get(keys_GPIO_pinNums[i]))
         { 
-            keycode[i] = keys_HID_codes[i];
+            if(i > 5) // makes sure to set keyCode slots within its byte size
+            { 
+                keycode[0] = keys_HID_codes[i]; 
+            }
+            else
+            {
+                keycode[i] = keys_HID_codes[i];
+            }
+            
             numKeysPressed++;
         }
     }

@@ -34,15 +34,6 @@ void led_blinking_task(void);
 void hid_task(void);
 
 /*------------- MAIN -------------*/
-int ledPIN = 14;
-
-// keys
-/*int key_C = 19;
-int key_Eflat_Dsharp = 16;
-int key_G = 17;
-int key_Aflat_Gsharp = 18;*/
-
-//Keyboard.begin();
 int main(void)
 {
   board_init();
@@ -52,26 +43,6 @@ int main(void)
     return -1;
   }
 
-  // LED - Lights up when a note is played
-  gpio_init(ledPIN);
-  gpio_set_dir(ledPIN, GPIO_OUT);
-
-  // Initialize buttons as key inputs
-  /*gpio_init(key_C);
-  gpio_set_dir(key_C, GPIO_IN);
-  gpio_pull_up(key_C);
-
-  gpio_init(key_Eflat_Dsharp);
-  gpio_set_dir(key_Eflat_Dsharp, GPIO_IN);
-  gpio_pull_up(key_Eflat_Dsharp);
-
-  gpio_init(key_G);
-  gpio_set_dir(key_G, GPIO_IN);
-  gpio_pull_up(key_G);
-
-  gpio_init(key_Aflat_Gsharp);
-  gpio_set_dir(key_Aflat_Gsharp, GPIO_IN);
-  gpio_pull_up(key_Aflat_Gsharp);*/
   electricKeyBoard_init();
 
   // init device stack on configured roothub port
@@ -86,19 +57,6 @@ int main(void)
   {
     tud_task(); // tinyusb device task, registers keyboard input/button/key presses
     led_blinking_task();
-
-    /*// light up LED if a key is pressed
-    if (!gpio_get(key_C) || !gpio_get(key_Eflat_Dsharp) || !gpio_get(key_G) || !gpio_get(key_Aflat_Gsharp))
-    {
-        gpio_put(ledPIN, true);
-        //printf("ON");
-    }
-    else 
-    {
-      gpio_put(ledPIN, false);
-      //printf("OFF");
-    }*/
-
     hid_task();
   }
 }

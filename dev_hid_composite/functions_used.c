@@ -67,32 +67,27 @@ void tud_resume_cb(void)
 // USB HID
 //--------------------------------------------------------------------+
 
+/* THE PRIMARY FUNCTION IN THIS FILE, REGISTERS BUTTON PRESSES */
 static void send_hid_report(uint8_t report_id)
 {
   // skip if hid is not ready yet
   if ( !tud_hid_ready() ) return;
 
-  switch(report_id)
+  if(report_id == REPORT_ID_KEYBOARD)
   {
-    case REPORT_ID_KEYBOARD:
-    {
-      static bool has_keyboard_key = false;
-
       uint8_t keycode[6] = {0};
-      uint8_t count = getKeys_pressed(keycode);
+      uint8_t numKeysPressed = getKeys_pressed(keycode);
 
-      if (count > 0)
+      if (numKeysPressed > 0) // case: at least one button/key is currently pressed
       {
         tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
-        has_keyboard_key = true;
+        gpio_put(keyboardLED_GPIOpin, true); // light up the LED when at least one note is played
       }
-      else if (has_keyboard_key)
+      else // case: no buttons/keys are currently pressed
       {
         tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL);
-        has_keyboard_key = false;
+        gpio_put(keyboardLED_GPIOpin, false);
       }
-    }
-    break;
   }
 }
 
