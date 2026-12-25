@@ -1,80 +1,87 @@
-const C3 = new Audio('./noteSounds/C3.mp3');
-const Db3 = new Audio('./noteSounds/Db3.mp3');
-const D3 = new Audio('./noteSounds/D3.mp3');
-const Eb3 = new Audio('./noteSounds/Eb3.mp3');
-const E3 = new Audio('./noteSounds/E3.mp3');
-const F3 = new Audio('./noteSounds/F3.mp3');
-const Gb3 = new Audio('./noteSounds/Gb3.mp3');
-const G3 = new Audio('./noteSounds/G3.mp3');
-const Ab3 = new Audio('./noteSounds/Ab3.mp3');
-const A3 = new Audio('./noteSounds/A3.mp3');
-const Bb3 = new Audio('./noteSounds/Bb3.mp3');
-const B3 = new Audio('./noteSounds/B3.mp3');
-const C4 = new Audio('./noteSounds/C4.mp3');
+// initialize sound generation object
+console.log("Hello World!");
+const synth = new Tone.PolySynth(Tone.Synth).toDestination();
 
-window.addEventListener("keydown", (event) => {
-  console.log("You pressed: " + event.key);
-  
-  switch (event.key)
-  {
-    case 'c':
-      C3.currentTime = 0;
-      C3.play(); 
-      new Audio('./noteSounds/C3.mp3').play();
-      selectedIndicator(event);
-      break;
-    case 'd':
-      D3.currentTime = 0;
-      D3.play(); 
-      selectedIndicator(event);
-      break;
-    case 'e':
-      E3.currentTime = 0;
-      E3.play(); 
-      selectedIndicator(event);
-      break;
-    case 'f':
-      F3.currentTime = 0;
-      F3.play(); 
-      selectedIndicator(event);
-      break;
-    case 'g':
-      synth.triggerAttackRelease("G4", "8n");
-      //G3.currentTime = 0;
-      //G3.play(); 
-      selectedIndicator(event);
-      break;
-    case 'a':
-      A3.currentTime = 0;
-      A3.play(); 
-      selectedIndicator(event);
-      break;
-    case 'b':
-      B3.currentTime = 0;
-      B3.play(); 
-      selectedIndicator(event);
-      break;
-  }
+// create the keyboard to piano key/note map
+const keyToNote = 
+{
+  "c": "C4",
+  "d": "D4",
+  "e": "E4",
+  "f": "F4",
+  "g": "G4",
+  "a": "A4",
+  "b": "B4",
+
+  "t": "C#4",
+  "y": "Eb4",
+  "u": "F#4",
+  "i": "Ab4",
+  "o": "Bb4",
+};
+const heldNotes = [];
+
+// Listens for button inputs and plays the corresponding piano note sound as long as that button is held down
+window.addEventListener("keydown", async (event) => {
+  if(event.repeat){ return; } // prevent held keys from repeatedly triggering a note
+  const button = event.key.toLowerCase();
+  const note = keyToNote[button];
+  if(!note){ return; } // ensure valid keys are pressed before triggering a piano note
+                   
+  await Tone.start();
+  synth.triggerAttack(note);
+  heldNotes.push(note);
+  console.log(event.key + ": " + keyToNote[button]);
 });
 
-function selectedIndicator(selectedCalculatorButton)
+// Listens for button inputs and releases/stops playing the corresponding piano note for a valid button that has been released
+window.addEventListener("keyup", (event) => {
+  const button = event.key.toLowerCase();
+  const note = keyToNote[button];
+  if(!note){ return; } // ensure valid key inputs
+                      
+  synth.triggerRelease(heldNotes);
+  console.log(event.key + ": " + keyToNote[button]);
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function selectedIndicator(selectedPianoKeyButton)
 {   
-  if(selectedCalculatorButton.type == 'keydown') //case where the key corresponding to the button on the screen is clicked
+  if(selectedPianoKeyButton.type == 'keydown') //case where the key corresponding to the button on the screen is clicked or pressed
   {
     document.querySelectorAll("button").forEach(button => {
-        if(button.id == selectedCalculatorButton.key && button.className === "white-key"){button.style.backgroundColor = "rgb(209, 21, 21)";}
-        else{button.style.backgroundColor = "#eceff3";}
+        if(button.id == selectedPianoKeyButton.key){button.style.backgroundColor = "rgb(209, 21, 21)";}
+        else
+        {
+          if(button.className == "white-key"){ button.style.backgroundColor = "#eceff3"; }
+          else if(button.className == "black-key"){ button.style.backgroundColor = "#222425"; }
+        }
     });
   }
 }
-
-
-
-
-
-
-document.querySelector("#c").addEventListener("click", (event) => {
-  console.log("You clicked: " + event.target.innerText);
-  C3.currentTime = 0;
-  C3.play();
-});
