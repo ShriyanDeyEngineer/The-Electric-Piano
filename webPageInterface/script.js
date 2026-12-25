@@ -1,5 +1,3 @@
-const errorSFX = new Audio('./noteSounds/oops.mp3');
-
 const C3 = new Audio('./noteSounds/C3.mp3');
 const Db3 = new Audio('./noteSounds/Db3.mp3');
 const D3 = new Audio('./noteSounds/D3.mp3');
@@ -22,6 +20,7 @@ window.addEventListener("keydown", (event) => {
     case 'c':
       C3.currentTime = 0;
       C3.play(); 
+      new Audio('./noteSounds/C3.mp3').play();
       selectedIndicator(event);
       break;
     case 'd':
@@ -40,8 +39,9 @@ window.addEventListener("keydown", (event) => {
       selectedIndicator(event);
       break;
     case 'g':
-      G3.currentTime = 0;
-      G3.play(); 
+      synth.triggerAttackRelease("G4", "8n");
+      //G3.currentTime = 0;
+      //G3.play(); 
       selectedIndicator(event);
       break;
     case 'a':
@@ -54,8 +54,6 @@ window.addEventListener("keydown", (event) => {
       B3.play(); 
       selectedIndicator(event);
       break;
-      
-    defualt: return;
   }
 });
 
@@ -77,6 +75,6 @@ function selectedIndicator(selectedCalculatorButton)
 
 document.querySelector("#c").addEventListener("click", (event) => {
   console.log("You clicked: " + event.target.innerText);
-  errorSFX.currentTime = 0;
-  errorSFX.play();
+  C3.currentTime = 0;
+  C3.play();
 });
