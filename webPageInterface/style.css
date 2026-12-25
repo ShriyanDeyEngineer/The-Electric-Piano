@@ -51,3 +51,8 @@
     background-color: #222425;
     color: #aeb7c2;
 }
+
+.white-key.active-key, .black-key.active-key
+{
+    background-color: rgb(25, 139, 46);
+}
