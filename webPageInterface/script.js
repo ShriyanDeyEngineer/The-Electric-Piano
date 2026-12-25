@@ -5,19 +5,19 @@ const synth = new Tone.PolySynth(Tone.Synth).toDestination();
 // create the keyboard to piano key/note map
 const keyToNote = 
 {
-  "c": { note: "C4", pressed: false },
-  "d": { note: "D4", pressed: false },
-  "e": { note: "E4", pressed: false },
-  "f": { note: "F4", pressed: false },
-  "g": { note: "G4", pressed: false },
-  "a": { note: "A4", pressed: false },
-  "b": { note: "B4", pressed: false },
+  "c": { note: "C4" },
+  "d": { note: "D4" },
+  "e": { note: "E4" },
+  "f": { note: "F4" },
+  "g": { note: "G4" },
+  "a": { note: "A4" },
+  "b": { note: "B4" },
 
-  "t": { note: "C#4", pressed: false },
-  "y": { note: "Eb4", pressed: false },
-  "u": { note: "F#4", pressed: false },
-  "i": { note: "Ab4", pressed: false },
-  "o": { note: "Bb4", pressed: false },
+  "t": { note: "C#4" },
+  "y": { note: "Eb4" },
+  "u": { note: "F#4" },
+  "i": { note: "Ab4" },
+  "o": { note: "Bb4" },
 };
 
 // Listens for button inputs and plays the corresponding piano note sound as long as that button is held down
@@ -30,7 +30,6 @@ window.addEventListener("keydown", async (event) => {
   await Tone.start();
   synth.triggerAttack(currNote); // play the corresponding note/frequency
   document.getElementById(button).classList.add("active-key"); 
-  keyToNote[button].pressed = true;
 
   console.log(event.key + " pressed: " + keyToNote[button].note);
 });
@@ -43,7 +42,6 @@ window.addEventListener("keyup", (event) => {
                       
   synth.triggerRelease(currNote); // release and stop playing the corresponding note/frequency
   document.getElementById(button).classList.remove("active-key"); 
-  keyToNote[button].pressed = false;
 
   console.log(event.key + " released: " + keyToNote[button].note);
 });
