@@ -115,7 +115,7 @@ document.querySelectorAll(".white-key, .black-key").forEach((button) => { // pre
 
     document.getElementById(keyID).classList.add("activated"); 
 
-    console.log("Clicked: " + keyToNote[button].note);
+    console.log("Clicked: " + keyToNote[keyID].note);
   });
 });
 
@@ -133,7 +133,7 @@ document.querySelectorAll(".white-key, .black-key").forEach((button) => { // rel
 
     document.getElementById(keyID).classList.remove("activated"); 
 
-    console.log(event.key + "Clicked: " + keyToNote[button].note);
+    console.log("Unclicked: " + keyToNote[keyID].note);
   });
 });
 
