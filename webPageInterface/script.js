@@ -1,54 +1,44 @@
-// initialize sound generation object
-let ready = false;
+// initialize the electric keyboard variables
 const sustainButton = document.getElementById("s");
+const toggleSample1Button = document.getElementById("sample1Toggle");
+const toggleSample2Button = document.getElementById("sample2Toggle");
 let sustainMode = false;
-const sampler = new Tone.Sampler({
-	urls: {
-		"A3": "A3.mp3",
-    "Ab1": "Ab1.mp3",
-    "Ab2": "Ab2.mp3",
-    "Ab3": "Ab3.mp3",
-    "Ab4": "Ab4.mp3",
-    "Ab5": "Ab5.mp3",
-    "Ab7": "Ab7.mp3",
-    "B0": "B0.mp3",
-    "B1": "B1.mp3",
-    "B2": "B2.mp3",
-    "B3": "B3.mp3",
-    "Bb3": "Bb3.mp3",
-    "C2": "C2.mp3",
-    "C3": "C3.mp3",
-    "C5": "C5.mp3",
-    "C6": "C6.mp3",
-    "C7": "C7.mp3",
-    "C8": "C8.mp3",
-    "D3": "D3.mp3",
-    "D4": "D4.mp3",
-    "D5": "D5.mp3",
-    "Db1": "Db1.mp3",
-    "Db3": "Db3.mp3",
-    "E3": "E3.mp3",
-    "Eb2": "Eb2.mp3",
-    "Eb3": "Eb3.mp3",
-    "Eb4": "Eb4.mp3",
-    "Eb7": "Eb7.mp3",
-    "F1": "F1.mp3",
-    "F3": "F3.mp3",
-    "F6": "F6.mp3",
-    "F7": "F7.mp3",
-    "G2": "G2.mp3",
-    "G3": "G3.mp3",
-    "Gb3": "Gb3.mp3",
-    "Gb5": "Gb5.mp3",
-	},
-	release: 1,
-	baseUrl: "./noteSounds/",
-  onload: () => {
-    ready = true;
-    console.log("sampler loaded");
-  },
-  onerror: (err) => console.error("sampler failed:", err),
-}).toDestination();
+
+// contains the sound samples' data
+const soundSamples = {
+  "piano": "./sounds/piano.json",
+  "barkFartTheory": "./sounds/barkFartTheory.json"
+};
+let selectedSound = "piano";
+let sample1Toggled = true;
+toggleSample1Button.style.backgroundColor = "rgb(25, 139, 46)";
+let sample2Toggled = false;
+let selectedSoundData = null;
+
+// create and load the sampler with the default sound - piano
+let sampler = null;
+async function loadSampler(){
+  if(sampler){ sampler.dispose(); }
+
+  selectedSoundData = await fetch(soundSamples[selectedSound]);
+  if(!selectedSoundData.ok) throw new Error(`Failed to load ${soundSamples[selectedSound]}`);
+  else{ 
+    selectedSoundData = await selectedSoundData.json(); 
+
+    return new Promise((resolve, reject) => {
+      const s = new Tone.Sampler({
+        urls: selectedSoundData["URLs"],
+        release: 1,
+        baseUrl: selectedSoundData["baseURL"],
+        onload: () => resolve(s),
+        onerror: reject,
+        }).toDestination();
+      });
+  }
+}
+loadSampler().then(s => { sampler = s; });
+
+
 
 // create the keyboard to piano key/note map
 const keyToNote = 
@@ -68,12 +58,17 @@ const keyToNote =
   "o": { note: "Bb4" },
 };
 
+
+/* ----------------------------------- BUTTON TO NOTE SOUND FUNCTIONALITY ----------------------------------- */
 // Listens for button inputs and plays the corresponding piano note sound as long as that button is held down
 window.addEventListener("keydown", async (event) => {
   if(event.repeat){ return; } // prevent held keys from repeatedly triggering a note
   const button = event.key.toLowerCase();
-  const currNote = keyToNote[button].note;
-  if(!currNote || !ready){ return; } // ensure valid keys are pressed before triggering a piano note
+  let currNote;
+  try{ currNote = keyToNote[button].note; }
+  catch{}
+  
+  if(!currNote){ return; } // ensure valid keys are pressed before triggering a piano note
                    
   await Tone.start();
 
@@ -90,8 +85,10 @@ window.addEventListener("keydown", async (event) => {
 // Listens for button inputs and releases/stops playing the corresponding piano note for a valid button that has been released
 window.addEventListener("keyup", (event) => {
   const button = event.key.toLowerCase();
-  const currNote = keyToNote[button].note;
-  if(!currNote || !ready){ return; } // ensure valid key inputs
+  let currNote;
+  try{ currNote = keyToNote[button].note; }
+  catch{}
+  if(!currNote){ return; } // ensure valid key inputs
                       
   if(!sustainMode)
   {sampler.triggerRelease(currNote); } // release and stop playing the corresponding note/frequency
@@ -101,6 +98,47 @@ window.addEventListener("keyup", (event) => {
   console.log(event.key + " released: " + keyToNote[button].note);
 });
 
+// for if the keys are clicked with a mouse instead of using keyboard inputs
+document.querySelectorAll(".white-key, .black-key").forEach((button) => { // press
+  button.addEventListener("mousedown", async () => {
+    const keyID = button.id;
+    let currNote;
+    try{ currNote = keyToNote[keyID].note; }
+    catch{}
+                   
+    await Tone.start();
+
+    // play the corresponding note/frequency
+    if(!sustainMode)
+    { sampler.triggerAttack(currNote); }
+    else{ sampler.triggerAttackRelease(currNote, 4); }
+
+    document.getElementById(keyID).classList.add("activated"); 
+
+    console.log("Clicked: " + keyToNote[button].note);
+  });
+});
+
+document.querySelectorAll(".white-key, .black-key").forEach((button) => { // release
+  button.addEventListener("mouseup", async (event) => {
+    const keyID = button.id;
+    let currNote;
+    try{ currNote = keyToNote[keyID].note; }
+    catch{}
+                   
+    await Tone.start();
+
+    if(!sustainMode)
+    {sampler.triggerRelease(currNote); } // release and stop playing the corresponding note/frequency
+
+    document.getElementById(keyID).classList.remove("activated"); 
+
+    console.log(event.key + "Clicked: " + keyToNote[button].note);
+  });
+});
+
+
+/* ----------------------------------- SUSTAIN FUNCTIONALITY ----------------------------------- */
 // Sustain button (toggles a mode that lets notes fade gradually after they are pressed even without holding)
 window.addEventListener("keydown", e => {
   if(e.key == "s" && !sustainMode)
@@ -124,5 +162,52 @@ sustainButton.addEventListener("click", () => {
   { 
     sustainMode = false; 
     sustainButton.style.backgroundColor = "#aeb7c2";
+  }
+});
+
+
+/* ----------------------------------- SAMPLER SOUND TOGGLE FUNCTIONALITY ----------------------------------- */
+window.addEventListener("keydown", e => {
+  if(e.key == "1" && !sample1Toggled)
+  {
+    selectedSound = "piano";
+    loadSampler().then(s => { sampler = s; });
+
+    sample1Toggled = true;
+    sample2Toggled = false;
+    toggleSample1Button.style.backgroundColor = "rgb(25, 139, 46)";
+    toggleSample2Button.style.backgroundColor = "#aeb7c2";
+  }
+  else if(e.key == "2" && !sample2Toggled)
+  {
+    selectedSound = "barkFartTheory";
+    loadSampler().then(s => { sampler = s; });
+
+    sample1Toggled = false;
+    sample2Toggled = true;
+    toggleSample2Button.style.backgroundColor = "rgb(25, 139, 46)";
+    toggleSample1Button.style.backgroundColor = "#aeb7c2";
+  }
+});
+toggleSample1Button.addEventListener("click", () => {
+  if(!sample1Toggled)
+  {
+    selectedSound = "piano";
+    loadSampler().then(s => { sampler = s; });
+    sample1Toggled = true;
+    sample2Toggled = false;
+    toggleSample1Button.style.backgroundColor = "rgb(25, 139, 46)";
+    toggleSample2Button.style.backgroundColor = "#aeb7c2";
+  }
+});
+toggleSample2Button.addEventListener("click", () => {
+  if(!sample2Toggled)
+  {
+    selectedSound = "barkFartTheory"
+    loadSampler().then(s => { sampler = s; });
+    sample1Toggled = false;
+    sample2Toggled = true;
+    toggleSample2Button.style.backgroundColor = "rgb(25, 139, 46)";
+    toggleSample1Button.style.backgroundColor = "#aeb7c2";
   }
 });
