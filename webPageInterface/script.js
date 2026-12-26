@@ -1,5 +1,7 @@
 // initialize sound generation object
 let ready = false;
+const sustainButton = document.getElementById("s");
+let sustainMode = false;
 const sampler = new Tone.Sampler({
 	urls: {
 		"A3": "A3.mp3",
@@ -74,8 +76,13 @@ window.addEventListener("keydown", async (event) => {
   if(!currNote || !ready){ return; } // ensure valid keys are pressed before triggering a piano note
                    
   await Tone.start();
-  sampler.triggerAttack(currNote); // play the corresponding note/frequency
-  document.getElementById(button).classList.add("active-key"); 
+
+  // play the corresponding note/frequency
+  if(!sustainMode)
+  { sampler.triggerAttack(currNote); }
+  else{ sampler.triggerAttackRelease(currNote, 4); }
+
+  document.getElementById(button).classList.add("activated"); 
 
   console.log(event.key + " pressed: " + keyToNote[button].note);
 });
@@ -86,8 +93,36 @@ window.addEventListener("keyup", (event) => {
   const currNote = keyToNote[button].note;
   if(!currNote || !ready){ return; } // ensure valid key inputs
                       
-  sampler.triggerRelease(currNote); // release and stop playing the corresponding note/frequency
-  document.getElementById(button).classList.remove("active-key"); 
+  if(!sustainMode)
+  {sampler.triggerRelease(currNote); } // release and stop playing the corresponding note/frequency
+
+  document.getElementById(button).classList.remove("activated"); 
 
   console.log(event.key + " released: " + keyToNote[button].note);
+});
+
+// Sustain button (toggles a mode that lets notes fade gradually after they are pressed even without holding)
+window.addEventListener("keydown", e => {
+  if(e.key == "s" && !sustainMode)
+  { 
+    sustainMode = true;
+    sustainButton.style.backgroundColor = "rgb(25, 139, 46)";
+  }
+  else if(e.key == "s" && sustainMode)
+  { 
+    sustainMode = false; 
+    sustainButton.style.backgroundColor = "#aeb7c2";
+  }
+});
+sustainButton.addEventListener("click", () => {
+  if(!sustainMode)
+  { 
+    sustainMode = true; 
+    sustainButton.style.backgroundColor = "rgb(25, 139, 46)";
+  }
+  else
+  { 
+    sustainMode = false; 
+    sustainButton.style.backgroundColor = "#aeb7c2";
+  }
 });

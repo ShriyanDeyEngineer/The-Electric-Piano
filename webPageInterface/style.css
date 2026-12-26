@@ -1,3 +1,11 @@
+body
+{
+    background-image: url("./otherMedia/rushingOrDragging.png");
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: 100% 100%;
+}
+
 #keyboard
 {
     display: flex;
@@ -52,7 +60,12 @@
     color: #aeb7c2;
 }
 
-.white-key.active-key, .black-key.active-key
+#s
+{
+    background-color: #aeb7c2;
+}
+
+.white-key.activated, .black-key.activated
 {
     background-color: rgb(25, 139, 46);
 }
