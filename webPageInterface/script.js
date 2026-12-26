@@ -1,7 +1,12 @@
 // initialize the electric keyboard variables
 const sustainButton = document.getElementById("s");
+const upOctaveButton = document.getElementById(".");
+const downOctaveButton = document.getElementById(",");
+const upVolumeButton = document.getElementById("=");
+const downVolumeButton = document.getElementById("-");
 const toggleSample1Button = document.getElementById("sample1Toggle");
 const toggleSample2Button = document.getElementById("sample2Toggle");
+let currOctave = 4;
 let sustainMode = false;
 
 // contains the sound samples' data
@@ -41,7 +46,7 @@ loadSampler().then(s => { sampler = s; });
 
 
 // create the keyboard to piano key/note map
-const keyToNote = 
+let keyToNote = 
 {
   "c": { note: "C4" },
   "d": { note: "D4" },
@@ -211,3 +216,116 @@ toggleSample2Button.addEventListener("click", () => {
     toggleSample1Button.style.backgroundColor = "#aeb7c2";
   }
 });
+
+
+/* ----------------------------------- OCTAVE SWITCHING & VOLUME CONTROL FUNCTIONALITY ----------------------------------- */
+window.addEventListener("keydown", event => { // press
+    if(event.repeat){ return; }
+
+    if(event.key === "." || event.key === ","){ changeOctave(event.key); }
+    else if(event.key === "=" || event.key === "-"){ changeVolume(event.key); }
+});
+window.addEventListener("keyup", event => { // release
+    switch(event.key) 
+    {
+      case ".": // octave up
+        upOctaveButton.style.backgroundColor = "#aeb7c2";
+        break;
+      case ",": // octave down
+        downOctaveButton.style.backgroundColor = "#aeb7c2";
+        break;
+      case "=": // increment volume
+        upVolumeButton.style.backgroundColor = "#aeb7c2";
+        break;
+      case "-": // decrement volume
+        downVolumeButton.style.backgroundColor = "#aeb7c2";
+        break;
+    }
+});
+
+document.querySelectorAll(".octave-volume-control").forEach((button) => { // press
+  button.addEventListener("mousedown", (event) => { // click
+    const keyID = event.target.id;
+    switch(keyID)
+    {
+      case ".":
+        changeOctave(keyID);
+        break;
+      case ",":
+        changeOctave(keyID);
+        break;
+      case "=":
+        changeVolume(keyID);
+        break;
+      case "-":
+        changeVolume(keyID);
+        break;
+    } 
+  });
+});
+document.querySelectorAll(".octave-volume-control").forEach((button) => { // release
+  button.addEventListener("mouseup", () => { // unclick
+    button.style.backgroundColor = "#aeb7c2";
+  });
+});
+
+// Changes the keyToNote map to emulate an octave shift
+function changeOctave(buttonKeyOrID)
+{
+  switch (buttonKeyOrID) 
+  {
+    case ".": // octave up
+      if(currOctave < 8)
+      { 
+        ++currOctave; 
+        upOctaveButton.style.backgroundColor = "rgb(25, 139, 46)";
+      }
+      break;
+    case ",": // octave down
+      if(currOctave > 0)
+      { 
+        --currOctave; 
+        downOctaveButton.style.backgroundColor = "rgb(25, 139, 46)";
+      }
+      break;
+  }
+
+  if(currOctave >= 0 && currOctave <= 8)
+  {
+    keyToNote = 
+    {
+      "c": { note: "C" + String(currOctave)},
+      "d": { note: "D" + String(currOctave)},
+      "e": { note: "E" + String(currOctave)},
+      "f": { note: "F" + String(currOctave)},
+      "g": { note: "G" + String(currOctave)},
+      "a": { note: "A" + String(currOctave)},
+      "b": { note: "B" + String(currOctave)},
+
+      "t": { note: "C#" + String(currOctave)},
+      "y": { note: "Eb" + String(currOctave)},
+      "u": { note: "F#" + String(currOctave)},
+      "i": { note: "Ab" + String(currOctave)},
+      "o": { note: "Bb" + String(currOctave)},
+    };
+  }
+}
+
+function changeVolume(buttonKeyOrID)
+{
+  /* -------- TODO -------- */
+  switch(buttonKeyOrID) 
+  {
+    case "=": // increment volume
+      /* -------- TODO -------- */
+        
+      upVolumeButton.style.backgroundColor = "rgb(25, 139, 46)";
+      break;
+    case "-": // decrement volume
+      /* -------- TODO -------- */
+        
+      downVolumeButton.style.backgroundColor = "rgb(25, 139, 46)";
+      break;
+  }
+  return;
+}
