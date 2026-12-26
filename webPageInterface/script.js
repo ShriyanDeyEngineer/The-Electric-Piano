@@ -1,6 +1,52 @@
 // initialize sound generation object
-console.log("Hello World!");
-const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+let ready = false;
+const sampler = new Tone.Sampler({
+	urls: {
+		"A3": "A3.mp3",
+    "Ab1": "Ab1.mp3",
+    "Ab2": "Ab2.mp3",
+    "Ab3": "Ab3.mp3",
+    "Ab4": "Ab4.mp3",
+    "Ab5": "Ab5.mp3",
+    "Ab7": "Ab7.mp3",
+    "B0": "B0.mp3",
+    "B1": "B1.mp3",
+    "B2": "B2.mp3",
+    "B3": "B3.mp3",
+    "Bb3": "Bb3.mp3",
+    "C2": "C2.mp3",
+    "C3": "C3.mp3",
+    "C5": "C5.mp3",
+    "C6": "C6.mp3",
+    "C7": "C7.mp3",
+    "C8": "C8.mp3",
+    "D3": "D3.mp3",
+    "D4": "D4.mp3",
+    "D5": "D5.mp3",
+    "Db1": "Db1.mp3",
+    "Db3": "Db3.mp3",
+    "E3": "E3.mp3",
+    "Eb2": "Eb2.mp3",
+    "Eb3": "Eb3.mp3",
+    "Eb4": "Eb4.mp3",
+    "Eb7": "Eb7.mp3",
+    "F1": "F1.mp3",
+    "F3": "F3.mp3",
+    "F6": "F6.mp3",
+    "F7": "F7.mp3",
+    "G2": "G2.mp3",
+    "G3": "G3.mp3",
+    "Gb3": "Gb3.mp3",
+    "Gb5": "Gb5.mp3",
+	},
+	release: 1,
+	baseUrl: "./noteSounds/",
+  onload: () => {
+    ready = true;
+    console.log("sampler loaded");
+  },
+  onerror: (err) => console.error("sampler failed:", err),
+}).toDestination();
 
 // create the keyboard to piano key/note map
 const keyToNote = 
@@ -25,10 +71,10 @@ window.addEventListener("keydown", async (event) => {
   if(event.repeat){ return; } // prevent held keys from repeatedly triggering a note
   const button = event.key.toLowerCase();
   const currNote = keyToNote[button].note;
-  if(!currNote){ return; } // ensure valid keys are pressed before triggering a piano note
+  if(!currNote || !ready){ return; } // ensure valid keys are pressed before triggering a piano note
                    
   await Tone.start();
-  synth.triggerAttack(currNote); // play the corresponding note/frequency
+  sampler.triggerAttack(currNote); // play the corresponding note/frequency
   document.getElementById(button).classList.add("active-key"); 
 
   console.log(event.key + " pressed: " + keyToNote[button].note);
@@ -38,9 +84,9 @@ window.addEventListener("keydown", async (event) => {
 window.addEventListener("keyup", (event) => {
   const button = event.key.toLowerCase();
   const currNote = keyToNote[button].note;
-  if(!currNote){ return; } // ensure valid key inputs
+  if(!currNote || !ready){ return; } // ensure valid key inputs
                       
-  synth.triggerRelease(currNote); // release and stop playing the corresponding note/frequency
+  sampler.triggerRelease(currNote); // release and stop playing the corresponding note/frequency
   document.getElementById(button).classList.remove("active-key"); 
 
   console.log(event.key + " released: " + keyToNote[button].note);
