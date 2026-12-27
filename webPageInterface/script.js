@@ -22,15 +22,17 @@ let selectedSoundData = null;
 
 // create and load the sampler with the default sound - piano
 let sampler = null;
+let loadToken = 0;
 async function loadSampler(){
-  if(sampler){ sampler.dispose(); }
+  const token = ++loadToken;
 
   selectedSoundData = await fetch(soundSamples[selectedSound]);
   if(!selectedSoundData.ok) throw new Error(`Failed to load ${soundSamples[selectedSound]}`);
-  else{ 
+  else
+  { 
     selectedSoundData = await selectedSoundData.json(); 
 
-    return new Promise((resolve, reject) => {
+    const newSampler = await new Promise((resolve, reject) => {
       const s = new Tone.Sampler({
         urls: selectedSoundData["URLs"],
         release: 1,
@@ -38,10 +40,20 @@ async function loadSampler(){
         onload: () => resolve(s),
         onerror: reject,
         }).toDestination();
-      });
+    });
+
+    if(token !== loadToken) // a newer toggle superseded this load
+    {
+      newSampler.dispose(); 
+      return;
+    }
+
+    const oldSampler = sampler;
+    sampler = newSampler;
+    if(oldSampler){ oldSampler.releaseAll(); oldSampler.dispose(); }
   }
 }
-loadSampler().then(s => { sampler = s; });
+loadSampler().catch(error => console.error("Sampler load failed: ", error));
 
 
 
@@ -176,7 +188,7 @@ window.addEventListener("keydown", e => {
   if(e.key == "1" && !sample1Toggled)
   {
     selectedSound = "piano";
-    loadSampler().then(s => { sampler = s; });
+    loadSampler().catch(error => console.error("Sampler load failed: ", error));
 
     sample1Toggled = true;
     sample2Toggled = false;
@@ -186,7 +198,7 @@ window.addEventListener("keydown", e => {
   else if(e.key == "2" && !sample2Toggled)
   {
     selectedSound = "barkFartTheory";
-    loadSampler().then(s => { sampler = s; });
+    loadSampler().catch(error => console.error("Sampler load failed: ", error));
 
     sample1Toggled = false;
     sample2Toggled = true;
@@ -198,7 +210,7 @@ toggleSample1Button.addEventListener("click", () => {
   if(!sample1Toggled)
   {
     selectedSound = "piano";
-    loadSampler().then(s => { sampler = s; });
+    loadSampler().catch(error => console.error("Sampler load failed: ", error));
     sample1Toggled = true;
     sample2Toggled = false;
     toggleSample1Button.style.backgroundColor = "rgb(25, 139, 46)";
@@ -209,7 +221,7 @@ toggleSample2Button.addEventListener("click", () => {
   if(!sample2Toggled)
   {
     selectedSound = "barkFartTheory"
-    loadSampler().then(s => { sampler = s; });
+    loadSampler().catch(error => console.error("Sampler load failed: ", error));
     sample1Toggled = false;
     sample2Toggled = true;
     toggleSample2Button.style.backgroundColor = "rgb(25, 139, 46)";
