@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 // 12 notes per octave
-#define NUM_KEYS 7
+#define NUM_KEYS 12
 #define keyboardLED_GPIOpin 14
 
 void electricKeyBoard_init();
