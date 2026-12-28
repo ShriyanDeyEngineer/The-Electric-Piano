@@ -1,5 +1,4 @@
-/* Items related to a electric piano button/key defenitions */
-
+/* Items related to a electric piano button/key definitions */
 #include "keys.h"
 #include <stdint.h>
 #include "pico/stdlib.h"
@@ -8,7 +7,7 @@
 int keys_GPIO_pinNums[NUM_KEYS] = {19, 16, 17, 18, 20, 21, 22, 13, 12, 11, 10, 9};
 uint8_t keys_HID_codes[NUM_KEYS] = {HID_KEY_C, HID_KEY_D, HID_KEY_E, HID_KEY_F, HID_KEY_G, HID_KEY_A, HID_KEY_B, HID_KEY_O, HID_KEY_I, HID_KEY_U, HID_KEY_Y, HID_KEY_T};
 
-void electricKeyBoard_init()
+void electricKeyBoardKeys_init()
 {
     for(int i = 0; i < NUM_KEYS; i++) // initialize/assign each key/button to a keyboard input
     {

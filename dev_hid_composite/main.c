@@ -29,6 +29,7 @@
 #include "tusb.h" 
 
 #include "keys.h"
+#include "octave_volume_control.h"
 
 void led_blinking_task(void);
 void hid_task(void);
@@ -43,7 +44,13 @@ int main(void)
     return -1;
   }
 
-  electricKeyBoard_init();
+  electricKeyBoardKeys_init();
+  octaveControl_init();
+
+  while(!octave_pot_is_calibrated)
+  {
+    octave_pot_is_calibrated = octavePotIsRecalibrated();
+  }
 
   // init device stack on configured roothub port
   const tusb_rhport_init_t rh_init = {

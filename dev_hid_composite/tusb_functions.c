@@ -10,6 +10,7 @@
 #include "usb_descriptors.h"
 
 #include "keys.h"
+#include "octave_volume_control.h"
 
 //--------------------------------------------------------------------+
 // MACRO CONSTANT TYPEDEF PROTYPES
@@ -73,11 +74,12 @@ static void send_hid_report(uint8_t report_id)
   // skip if hid is not ready yet
   if ( !tud_hid_ready() ) return;
 
+  uint8_t keycode[6] = {0};
+
+  uint8_t numKeysPressed = getKeys_pressed(keycode);
+
   if(report_id == REPORT_ID_KEYBOARD)
   {
-      uint8_t keycode[6] = {0};
-      uint8_t numKeysPressed = getKeys_pressed(keycode);
-
       if (numKeysPressed > 0) // case: at least one button/key is currently pressed
       {
         tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
@@ -88,6 +90,21 @@ static void send_hid_report(uint8_t report_id)
         tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL);
         gpio_put(keyboardLED_GPIOpin, false);
       }
+  }
+
+  uint8_t octaveShift = getOctaveShift();
+  if(octaveShift != 0)
+  {
+    if(numKeysPressed < 5)
+    {
+      keycode[numKeysPressed + 1] = octaveShift;
+      tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
+    }
+    else
+    {
+      keycode[0] = octaveShift;
+      tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
+    }
   }
 }
 
