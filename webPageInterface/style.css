@@ -1,66 +1,162 @@
+:root
+{
+    --kb-width: min(88vw, 860px);          /* total keyboard width */
+    --white-key-height: clamp(170px, 32vh, 320px);
+}
+
+html, body
+{
+    margin: 0;
+}
+
 body
 {
     background-image: url("./otherMedia/rushingOrDragging.png");
     background-repeat: no-repeat;
     background-attachment: fixed;
     background-size: 100% 100%;
+
+    /* push the keyboard to the bottom of the screen */
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding-bottom: 3vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
 }
+
+/* ---------- Layout: controls row above the keys ---------- */
 
 #keyboard
 {
-    display: flex;
-    flex-direction: column;
+    align-self: center;
+    width: var(--kb-width);
+
+    display: grid;
+    /* vol -, vol +, (flexible middle for sustain), oct -, oct + */
+    grid-template-columns: auto auto 1fr auto auto;
+    column-gap: 8px;
+    row-gap: 12px;
     align-items: center;
 }
+
+/* The wrapper div's id contains "&", so match it with an attribute selector.
+   display: contents lets its four buttons be placed individually in the grid. */
+[id="octave&volumeControl"]
+{
+    display: contents;
+}
+
+/* volume: left, above the keyboard */
+[id="-"] { grid-column: 1; grid-row: 1; }
+[id="="] { grid-column: 2; grid-row: 1; }
+
+/* sustain: middle, above the keyboard */
+#s
+{
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+}
+
+/* octave: right, above the keyboard */
+[id=","] { grid-column: 4; grid-row: 1; }
+[id="."] { grid-column: 5; grid-row: 1; }
+
+.keys
+{
+    grid-row: 2;
+    grid-column: 1 / -1;
+    position: relative;
+    width: 100%;
+}
+
+/* ---------- Piano keys ---------- */
 
 #white-keys
 {
     display: flex;
-}
-
-#black-keys
-{
-    display: flex;
+    width: 100%;
 }
 
 .white-key
 {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--white-key-height);
+    margin: 0;
+    padding: 0 2px 14px;
+    box-sizing: border-box;
+
     display: flex;
-    align-items: center;
+    align-items: flex-end;          /* label at the bottom of the key */
     justify-content: center;
 
-    margin: 4px;
-    padding: 24px;
-    font-size: 24px;
-
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: 1.5/1;
-    box-sizing: border-box;
-    
+    font-size: clamp(16px, 2vw, 24px);
+    color: #111;
     background-color: #eceff3;
+    border: 1px solid #555;
+    border-radius: 0 0 10px 10px;
+}
+
+/* black keys float over the boundaries between white keys */
+#black-keys
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 62%;                    /* fraction of the white key height */
+    z-index: 2;
+    pointer-events: none;           /* clicks fall through the gaps to the white keys */
 }
 
 .black-key
 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    --bw: 0.6;                      /* black key width as a fraction of a white key */
 
-    margin: 4px;
-    padding: 24px;
-    font-size: 24px;
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: calc(100% / 7 * var(--bw));
+    left: calc(100% / 7 * (var(--pos) - var(--bw) / 2));
+    pointer-events: auto;
 
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: 1.5/1;
+    margin: 0;
+    padding: 0 2px 10px;
     box-sizing: border-box;
 
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.1;
+
+    font-size: clamp(9px, 1.15vw, 13px);   /* shrunk labels */
     background-color: #222425;
     color: #aeb7c2;
+    border: 1px solid #000;
+    border-radius: 0 0 6px 6px;
 }
 
-#s, #sample1Toggle ,#sample2Toggle
+/* --pos = the boundary between white keys each black key sits on:
+   C|D = 1, D|E = 2, (no key at E|F), F|G = 4, G|A = 5, A|B = 6 */
+.black-key:nth-child(1) { --pos: 1; }   /* C#/Db */
+.black-key:nth-child(2) { --pos: 2; }   /* D#/Eb */
+.black-key:nth-child(3) { --pos: 4; }   /* F#/Gb */
+.black-key:nth-child(4) { --pos: 5; }   /* G#/Ab */
+.black-key:nth-child(5) { --pos: 6; }   /* A#/Bb */
+
+.white-key.activated, .black-key.activated
+{
+    background-color: rgb(25, 139, 46);
+}
+
+/* ---------- Control buttons ---------- */
+
+#s, #sample1Toggle, #sample2Toggle
 {
     background-color: #aeb7c2;
 }
@@ -70,7 +166,34 @@ body
     background-color: #aeb7c2;
 }
 
-.white-key.activated, .black-key.activated
+#s, .octave-volume-control
 {
-    background-color: rgb(25, 139, 46);
+    font-size: 16px;
+    padding: 8px 14px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* sample buttons: right side, vertically centered, larger */
+#sampleToggleButtons
+{
+    position: fixed;
+    right: 2vw;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#sampleToggleButtons button
+{
+    min-width: 220px;
+    padding: 16px 22px;
+    font-size: clamp(16px, 1.6vw, 22px);
+    border: 1px solid #555;
+    border-radius: 8px;
+    cursor: pointer;
 }
