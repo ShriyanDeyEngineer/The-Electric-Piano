@@ -27,18 +27,9 @@ uint8_t getKeys_pressed(uint8_t keycode[6])
 
     for(int i = 0; i < NUM_KEYS; i++)
     {
-        if(!gpio_get(keys_GPIO_pinNums[i]))
+        if(!gpio_get(keys_GPIO_pinNums[i]) && numKeysPressed < 6) // makes sure to set keyCode slots within its byte size
         { 
-            if(i > 5) // makes sure to set keyCode slots within its byte size
-            { 
-                keycode[0] = keys_HID_codes[i]; 
-            }
-            else
-            {
-                keycode[i] = keys_HID_codes[i];
-            }
-            
-            numKeysPressed++;
+            keycode[numKeysPressed++] = keys_HID_codes[i]; 
         }
     }
 

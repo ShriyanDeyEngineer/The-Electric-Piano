@@ -121,46 +121,7 @@ static void send_hid_report(uint8_t report_id)
     }
   }
 }
-/*
-static void send_hid_report(uint8_t report_id)
-{
-  // skip if hid is not ready yet
-  if ( !tud_hid_ready() ) return;
 
-  uint8_t keycode[6] = {0};
-
-  uint8_t numKeysPressed = getKeys_pressed(keycode);
-
-  if(report_id == REPORT_ID_KEYBOARD)
-  {
-      if (numKeysPressed > 0) // case: at least one button/key is currently pressed
-      {
-        tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
-        gpio_put(keyboardLED_GPIOpin, true); // light up the LED when at least one note is played
-      }
-      else // case: no buttons/keys are currently pressed
-      {
-        tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL);
-        gpio_put(keyboardLED_GPIOpin, false);
-      }
-  }
-
-  uint8_t octaveShift = getOctaveShift();
-  if(octaveShift != 0)
-  {
-    if(numKeysPressed < 5)
-    {
-      keycode[numKeysPressed + 1] = octaveShift;
-      tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
-    }
-    else
-    {
-      keycode[0] = octaveShift;
-      tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode);
-    }
-  }
-}
-*/
 
 #if TUSB_VERSION_NUMBER > 1800
 // board_millis has been removed from tinyusb. Use tusb_time_millis_api instead
