@@ -74,6 +74,59 @@ static void send_hid_report(uint8_t report_id)
   // skip if hid is not ready yet
   if ( !tud_hid_ready() ) return;
 
+  if (report_id != REPORT_ID_KEYBOARD) return;
+
+  // use to avoid sending multiple consecutive empty reports
+  static bool has_keyboard_key = false;
+
+  // octave key ("." or ",") waiting to be sent; held until a report is actually queued
+  static uint8_t pending_octave_key = 0;
+
+  uint8_t keycode[6] = {0};
+  uint8_t numKeysPressed = getKeys_pressed(keycode);
+
+  // LED reflects notes only, so update it regardless of whether a report goes out
+  gpio_put(keyboardLED_GPIOpin, numKeysPressed > 0);
+
+  // only poll for a new octave event when none is waiting (getOctaveShift consumes the event)
+  if (pending_octave_key == 0)
+  {
+    pending_octave_key = getOctaveShift();
+  }
+
+  // put the octave key in the next free slot so held notes are never overwritten
+  uint8_t numKeys = numKeysPressed;
+  bool octaveKeyAdded = false;
+  if (pending_octave_key != 0 && numKeys < 6)
+  {
+    keycode[numKeys++] = pending_octave_key;
+    octaveKeyAdded = true;
+  }
+
+  if (numKeys > 0)
+  {
+    // one report per cycle: notes + octave key together
+    if (tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keycode))
+    {
+      has_keyboard_key = true;
+      if(octaveKeyAdded){ pending_octave_key = 0; }  // clear only after it was queued
+    }
+  }
+  else if (has_keyboard_key)
+  {
+    // release report; also clears the octave key, since the next report omits it
+    if(tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL))
+    {
+      has_keyboard_key = false;
+    }
+  }
+}
+/*
+static void send_hid_report(uint8_t report_id)
+{
+  // skip if hid is not ready yet
+  if ( !tud_hid_ready() ) return;
+
   uint8_t keycode[6] = {0};
 
   uint8_t numKeysPressed = getKeys_pressed(keycode);
@@ -107,6 +160,7 @@ static void send_hid_report(uint8_t report_id)
     }
   }
 }
+*/
 
 #if TUSB_VERSION_NUMBER > 1800
 // board_millis has been removed from tinyusb. Use tusb_time_millis_api instead
